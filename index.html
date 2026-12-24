@@ -302,15 +302,14 @@
   .kcobar a:hover,.kcobar button:hover{color:var(--txt);border-color:var(--accent)}
   .kcobar .kcowho{flex:1;text-align:right;color:var(--txt);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 세로 화면 안내 */
-  .rotatehint{display:none;position:fixed;inset:0;z-index:30;background:rgba(8,11,15,.96);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+  .rotatehint{display:none;position:fixed;inset:0;z-index:900;background:rgba(8,11,15,.96);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
   .rotatehint .ri-icon{font-size:56px;animation:riTurn 2s ease-in-out infinite}
   .rotatehint .ri-title{font-size:20px;font-weight:800}
   .rotatehint .ri-sub{font-size:13px;color:var(--muted);line-height:1.6}
   .rotatehint .ri-sub b{color:var(--accent)}
-  .rotatehint button{background:none;border:1px solid var(--line);color:var(--muted);padding:8px 18px;border-radius:8px;font-size:13px}
   @keyframes riTurn{0%,20%{transform:rotate(0)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-  @media (orientation:portrait){ body.mobile:not(.portraitok) .rotatehint{display:flex} }
-  body:has(.menu:not(.hidden)) .rotatehint{display:none !important}
+  /* 휴대폰은 가로 화면에서만 (메뉴 · 창 포함 · 넘기기 없음) */
+  @media (orientation:portrait){ body.mobile .rotatehint{display:flex} }
   .copyright{font-size:10px;color:#56606c;text-align:center;margin-top:8px}
   .copyright a{color:#7a8694}
 </style>
@@ -333,9 +332,8 @@
 <div id="rotateHint" class="rotatehint">
   <div class="ri-icon">📱</div>
   <div class="ri-title">휴대폰을 가로로 돌려 주세요</div>
-  <div class="ri-sub">가로 화면에서 탁구대가 가장 크게 보입니다.<br>
+  <div class="ri-sub">KCO 탁구는 가로 화면에서만 실행됩니다.<br>
     더 크게 보려면 사파리 <b>공유 → 홈 화면에 추가</b> 후<br>홈 화면 아이콘으로 실행하세요 (주소창 없이 전체 화면).</div>
-  <button id="riDismiss">세로로 그냥 볼게요</button>
 </div>
 
 <div id="app">
@@ -839,6 +837,7 @@
     push: { top: 0.2, back: 0.95 }, cut: { top: 0.3, back: 0.92 },
   };
   const K_REACT = 0.0032, K_SIDE = 0.00055;
+  const RV = 0.576;  // 랠리 공 빠르기 (1 = 선수급 · 0.72 = 동호인 실제 랠리 · 0.576 = 그보다 20% 느리게)
   function strokeTarget(kind, p, serve) {
     p = clamp(p, 0, 1);
     if (serve) {
@@ -850,12 +849,13 @@
       else if (kind === "serveSide") t.side = (32 + 20 * p) * RPS;
       return t;
     }
+    // 가로 속도 h (m/s) 는 동호인 실제 랠리 빠르기 (RV 참고)
     switch (kind) {
-      case "smash": return { d: 1.0 + 0.2 * p, h: 17 + 9 * p, top: 12 * RPS, side: 0, margin: 0.03 };
-      case "drive": return { d: 0.95 + 0.25 * p, h: 9 + 9 * p, top: (40 + 50 * p) * RPS, side: 0 };
-      case "block": return { d: 0.8 + 0.2 * p, h: 6 + 3 * p, top: 8 * RPS, side: 0 };
-      case "push": return { d: 0.4 + 0.35 * p, h: 3.6 + 1.6 * p, top: -(15 + 15 * p) * RPS, side: 0 };
-      case "cut": return { d: 0.9 + 0.3 * p, h: 6 + 3 * p, top: -(30 + 30 * p) * RPS, side: 0 };
+      case "smash": return { d: 1.0 + 0.2 * p, h: (17 + 9 * p) * 0.68, top: 12 * RPS, side: 0, margin: 0.03 };
+      case "drive": return { d: 0.95 + 0.25 * p, h: (9 + 9 * p) * RV, top: (40 + 50 * p) * RPS, side: 0 };
+      case "block": return { d: 0.8 + 0.2 * p, h: (6 + 3 * p) * RV, top: 8 * RPS, side: 0 };
+      case "push": return { d: 0.4 + 0.35 * p, h: (3.6 + 1.6 * p) * 0.68, top: -(15 + 15 * p) * RPS, side: 0 };
+      case "cut": return { d: 0.9 + 0.3 * p, h: (6 + 3 * p) * RV, top: -(30 + 30 * p) * RPS, side: 0 };
     }
     return { d: 0.9, h: 8, top: 0, side: 0 };
   }
@@ -884,7 +884,7 @@
       const sp = spinParts(c); sIn = sp.top; wzIn = c.wz;
       const comp = (COMP[kind] || { top: 0.6, back: 0.6 })[sIn >= 0 ? "top" : "back"];
       const sens = pips ? 0.55 : 1;
-      dvz = K_REACT * sIn * (1 - comp) * sens;
+      dvz = K_REACT / Math.pow(RV, 0.75) * sIn * (1 - comp) * sens;   // 느리게 칠수록 들어온 회전이 더 크게 작용
       dphi = sideDeflect(c, inp.rubber);
     }
     // 타이밍: 빠르면 왼쪽(오른손 기준) · 늦으면 오른쪽 · 완벽하면 오차가 작음 (+ 회전 = 진행 방향의 왼쪽)
@@ -1079,11 +1079,11 @@
     const y = pos === "fh" ? fhY : pos === "bh" ? -fhY : 0;
     const sp = clamp(cfg.speed || 2, 1, 3);
     const src = mkBall(HL + 0.2, (rnd() - 0.5) * 0.2, 0.18);
-    let top = 0, side = 0, h = 4 + 2.2 * sp, d = (cfg.depth || 0.9) + (rnd() - 0.5) * 0.15;
+    let top = 0, side = 0, h = (4 + 2.2 * sp) * 0.64, d = (cfg.depth || 0.9) + (rnd() - 0.5) * 0.15;
     if (spin === "top") top = (25 + 12 * sp) * RPS;
-    else if (spin === "back") { top = -(22 + 10 * sp) * RPS; h = 3.6 + 1.6 * sp; d = (cfg.depth || 0.75) + (rnd() - 0.5) * 0.1; }
+    else if (spin === "back") { top = -(22 + 10 * sp) * RPS; h = (3.6 + 1.6 * sp) * 0.68; d = (cfg.depth || 0.75) + (rnd() - 0.5) * 0.1; }
     else if (spin === "side") side = (rnd() < 0.5 ? -1 : 1) * (20 + 8 * sp) * RPS;
-    else if (spin === "high") { top = 18 * RPS; h = 3.0; d = 1.05; }
+    else if (spin === "high") { top = 18 * RPS; h = 2.4; d = 1.05; }
     const b = solveShot(src, 1, { d: d, y: y, h: h, top: top, side: side });
     b.t = 0;
     return { b: b, spin: spin, pos: pos };
@@ -1418,7 +1418,7 @@
     if (S.view === 0) { cam = null; return; }
     const py = G.camY;
     let eye, tgt, fov, hmin;
-    if (S.view === 1) { eye = [-HL - 1.15, py * 0.55, 0.98]; tgt = [0.5, py * 0.25, -0.25]; fov = 56; hmin = 74; }
+    if (S.view === 1) { eye = [-HL - 1.15, py * 0.85, 0.98]; tgt = [0.5, 0, -0.25]; fov = 56; hmin = 74; }   // 선수 눈 위치: 좌우로 움직이면 같이 · 탁구대 가운데를 계속 바라봄 (탁구대가 화면 밖으로 밀려나지 않게)
     else { eye = [-1.9, -3.3, 2.0]; tgt = [0.1, 0, -0.2]; fov = 40; hmin = 60; }
     const o = camOf(S.view);
     let d = sub(eye, tgt);
@@ -2820,10 +2820,10 @@
       if (pl.swing > 0) { pl.swing = Math.max(0, pl.swing - dt * 4); pl.rx += dir * dt * 1.5 * pl.swing; pl.rz += dt * 0.8 * pl.swing; }
       else pl.face += (0 - (pl.face || 0)) * Math.min(1, dt * 3);
     }
-    // 카메라: 내 선수를 천천히 따라감 (멀미 방지: 초당 0.8m 까지)
+    // 카메라: 내 선수를 따라감 (부드럽게 · 멀미 방지로 초당 1.6m 까지)
     const my = G.pl[G.mySide] || G.pl[0];
     const vy = (G.viewFlip ? -my.y : my.y);
-    G.camY += clamp(vy - G.camY, -0.8 * dt, 0.8 * dt);
+    G.camY += clamp((vy - G.camY) * Math.min(1, dt * 5), -1.6 * dt, 1.6 * dt);
   }
 
   // ---------- 화면 표시 (점수판 · 알림 · 타구 정보) ----------
@@ -2964,22 +2964,36 @@
     const p = ptOf(e);
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2 && S.view !== 0) {
-      const a = Array.from(ptrs.values()); pinch = { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), z: camOf(S.view).zoom }; gest = null; return;
+      // 두 손가락: 벌리고 오므리면 확대 · 축소, 같이 끌면 시점 돌리기(좌우) · 기울이기(위아래) — 경기 중에도 됨
+      const a = Array.from(ptrs.values()), o = camOf(S.view);
+      pinch = { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), z: o.zoom, mx: (a[0][0] + a[1][0]) / 2, my: (a[0][1] + a[1][1]) / 2, yaw: o.yaw, pitch: o.pitch };
+      gest = null; camHintSeen(); return;
     }
     gest = { id: e.pointerId, pts: [p], touch: e.pointerType !== "mouse", mode: null, end: 0 };
-    if (e.button === 2) gest.mode = "cam";
+    if (e.button === 2) { gest.mode = "cam"; camHintSeen(); }
     if (S.move === "manual" && G.ctl[G.mySide] === "me" && p[0] < W * 0.28 && (G.phase === "rally" || G.phase === "ready")) { gest.mode = "move"; gest.y0 = G.pl[G.mySide].y; }
     if (gest.mode === null && myServeReady() && padNearServe(p)) { gest.mode = "hold"; gest.y0 = G.pl[G.mySide].y; }
-    if (gest.mode === null && padOn() && (G.phase === "rally" || G.phase === "toss" || G.phase === "ready")) { gest.mode = "pad"; padFromPtr(p, gest.touch, gest.touch); }
+    if (gest.mode === null && padOn() && (G.phase === "rally" || G.phase === "toss" || G.phase === "ready")) { gest.mode = "pad"; padFromPtr(p, gest.touch, gest.touch); camHint(gest.touch); }
   });
+  // 라켓 잡고 치기에서는 한 손가락이 라켓이라 시점 바꾸는 법을 한 번 알려 줌
+  let camHintShown = false;
+  function camHintSeen() { camHintShown = true; LS.set("tt.camHint", 1); }
+  function camHint(touch) {
+    if (camHintShown || S.view === 0 || LS.get("tt.camHint", 0)) return;
+    camHintShown = true;
+    flash(touch ? "두 손가락으로 끌면 시점 이동 · 벌리면 확대" : "오른쪽 버튼으로 끌면 시점 이동 · 휠로 확대", "#8fd0ff", 2.6);
+  }
   cv.addEventListener("pointermove", function (e) {
     // 라켓 잡고 치기: 마우스는 누르지 않아도 라켓이 따라감
     if (e.pointerType === "mouse" && padOn() && (!gest || gest.mode === "pad") && !pinch) { padFromPtr(ptOf(e), false, false); lastInput = performance.now(); }
     if (!ptrs.has(e.pointerId)) return;
     const p = ptOf(e); ptrs.set(e.pointerId, p); lastInput = performance.now();
     if (pinch && ptrs.size >= 2) {
-      const a = Array.from(ptrs.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
-      camOf(S.view).zoom = clamp(pinch.z * pinch.d / Math.max(20, d), 0.45, 2.2); dirty = true; return;
+      const a = Array.from(ptrs.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), o = camOf(S.view);
+      o.zoom = clamp(pinch.z * pinch.d / Math.max(20, d), 0.45, 2.2);
+      o.yaw = pinch.yaw - ((a[0][0] + a[1][0]) / 2 - pinch.mx) * 0.006;
+      o.pitch = clamp(pinch.pitch + ((a[0][1] + a[1][1]) / 2 - pinch.my) * 0.004, -0.9, 0.9);
+      dirty = true; return;
     }
     if (!gest || gest.id !== e.pointerId) return;
     const prev = gest.pts[gest.pts.length - 1];
@@ -3075,6 +3089,12 @@
   function toggleSpin() { S.spinView = !S.spinView; if (G.spinForced) G.spinForced.s = S.spinView; saveS(); updateHUD(); }
   function toggleTraj() { S.traj = !S.traj; if (G.spinForced) G.spinForced.t = S.traj; saveS(); updateHUD(); }
   function toggleBar() { S.collapsed = !S.collapsed; document.body.classList.toggle("tbcollapsed", S.collapsed); saveS(); setTimeout(resize, 30); }
+  // 화면을 가로로 고정 (안드로이드: 전체 화면 · 홈 화면 앱에서만 됨 · 아이폰은 지원 안 함 → 세로 안내로 막음)
+  function lockLandscape() {
+    const o = screen.orientation;
+    if (!o || !o.lock) return;
+    try { const r = o.lock("landscape"); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+  }
   function toggleFs() {
     const d = document, el = d.documentElement;
     if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
@@ -4048,7 +4068,11 @@
     document.body.classList.toggle("tbcollapsed", !!S.collapsed);
     const mobile = (window.matchMedia && matchMedia("(pointer:coarse)").matches) || /iPhone|iPad|Android/i.test(navigator.userAgent);
     document.body.classList.toggle("mobile", mobile);
-    $("riDismiss").addEventListener("click", function () { document.body.classList.add("portraitok"); });
+    if (mobile) {
+      lockLandscape();
+      const onFs = function () { if (document.fullscreenElement || document.webkitFullscreenElement) lockLandscape(); };
+      document.addEventListener("fullscreenchange", onFs); document.addEventListener("webkitfullscreenchange", onFs);
+    }
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("orientationchange", function () { setTimeout(resize, 200); });
