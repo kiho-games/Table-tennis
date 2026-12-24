@@ -128,6 +128,15 @@
   #tossBtn{position:absolute;right:12px;bottom:50%;z-index:4;transform:translateY(50%);padding:14px 18px;border-radius:50px;border:2px solid #fff;
     background:rgba(76,195,138,.85);color:#062015;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
   #tossBtn.hidden{display:none}
+  /* 세로 화면: 점수판은 왼쪽 버튼 줄을 피해 넓게 · 토스 버튼은 오른쪽 아래 (탁구대를 가리지 않게) */
+  @media (orientation:portrait){
+    .scoreboard{max-width:calc(100% - 112px)}
+    .sb-mid{white-space:nowrap}
+    .sb-p{padding:4px 6px;gap:4px}
+    .sb-p .nm{max-width:54px}
+    #tossBtn{bottom:14px;transform:none;padding:12px 16px}
+    #shotInfo{bottom:84px;left:10px}
+  }
   #pauseCover{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(6,9,12,.55)}
   #pauseCover.hidden{display:none}
   #pauseCover b{font-size:26px}
@@ -309,15 +318,15 @@
   .kcobar a,.kcobar button{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:4px 9px;background:none;font-size:12px;cursor:pointer;white-space:nowrap}
   .kcobar a:hover,.kcobar button:hover{color:var(--txt);border-color:var(--accent)}
   .kcobar .kcowho{flex:1;text-align:right;color:var(--txt);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* 세로 화면 안내 */
+  /* 가로 화면 안내 (탁구는 세로 화면에서만) */
   .rotatehint{display:none;position:fixed;inset:0;z-index:900;background:rgba(8,11,15,.96);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
   .rotatehint .ri-icon{font-size:56px;animation:riTurn 2s ease-in-out infinite}
   .rotatehint .ri-title{font-size:20px;font-weight:800}
   .rotatehint .ri-sub{font-size:13px;color:var(--muted);line-height:1.6}
   .rotatehint .ri-sub b{color:var(--accent)}
-  @keyframes riTurn{0%,20%{transform:rotate(0)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-  /* 휴대폰은 가로 화면에서만 (메뉴 · 창 포함 · 넘기기 없음) */
-  @media (orientation:portrait){ body.mobile .rotatehint{display:flex} }
+  @keyframes riTurn{0%,20%{transform:rotate(-90deg)}50%,70%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
+  /* 휴대폰은 세로 화면에서만 (메뉴 · 창 포함 · 넘기기 없음) */
+  @media (orientation:landscape){ body.mobile .rotatehint{display:flex} }
   .copyright{font-size:10px;color:#56606c;text-align:center;margin-top:8px}
   .copyright a{color:#7a8694}
 </style>
@@ -339,8 +348,8 @@
 </script>
 <div id="rotateHint" class="rotatehint">
   <div class="ri-icon">📱</div>
-  <div class="ri-title">휴대폰을 가로로 돌려 주세요</div>
-  <div class="ri-sub">KCO 탁구는 가로 화면에서만 실행됩니다.<br>
+  <div class="ri-title">휴대폰을 세로로 돌려 주세요</div>
+  <div class="ri-sub">KCO 탁구는 세로 화면에서만 실행됩니다.<br>
     더 크게 보려면 사파리 <b>공유 → 홈 화면에 추가</b> 후<br>홈 화면 아이콘으로 실행하세요 (주소창 없이 전체 화면).</div>
 </div>
 
@@ -1430,6 +1439,7 @@
     const py = G.camY;
     let eye, tgt, fov, hmin;
     if (S.view === 1) { eye = [-HL - 1.15, py * 0.85, 0.98]; tgt = [0.5, 0, -0.25]; fov = 56; hmin = 74; }   // 선수 눈 위치: 좌우로 움직이면 같이 · 탁구대 가운데를 계속 바라봄 (탁구대가 화면 밖으로 밀려나지 않게)
+    else if (H > W * 1.1) { eye = [-HL - 1.5, -1.1, 2.1]; tgt = [0.35, 0, -0.3]; fov = 54; hmin = 50; }   // 세로 화면 중계: 내 쪽 뒤 위에서 탁구대를 길게 봄
     else { eye = [-1.9, -3.3, 2.0]; tgt = [0.1, 0, -0.2]; fov = 40; hmin = 60; }
     const o = camOf(S.view);
     let d = sub(eye, tgt);
@@ -3185,11 +3195,11 @@
   function toggleSpin() { S.spinView = !S.spinView; if (G.spinForced) G.spinForced.s = S.spinView; saveS(); updateHUD(); }
   function toggleTraj() { S.traj = !S.traj; if (G.spinForced) G.spinForced.t = S.traj; saveS(); updateHUD(); }
   function toggleBar() { S.collapsed = !S.collapsed; document.body.classList.toggle("tbcollapsed", S.collapsed); saveS(); setTimeout(resize, 30); }
-  // 화면을 가로로 고정 (안드로이드: 전체 화면 · 홈 화면 앱에서만 됨 · 아이폰은 지원 안 함 → 세로 안내로 막음)
-  function lockLandscape() {
+  // 화면을 세로로 고정 (안드로이드: 전체 화면 · 홈 화면 앱에서만 됨 · 아이폰은 지원 안 함 → 가로 안내로 막음)
+  function lockPortrait() {
     const o = screen.orientation;
     if (!o || !o.lock) return;
-    try { const r = o.lock("landscape"); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+    try { const r = o.lock("portrait"); if (r && r.catch) r.catch(function () {}); } catch (e) {}
   }
   function toggleFs() {
     const d = document, el = d.documentElement;
@@ -4171,8 +4181,8 @@
     const mobile = (window.matchMedia && matchMedia("(pointer:coarse)").matches) || /iPhone|iPad|Android/i.test(navigator.userAgent);
     document.body.classList.toggle("mobile", mobile);
     if (mobile) {
-      lockLandscape();
-      const onFs = function () { if (document.fullscreenElement || document.webkitFullscreenElement) lockLandscape(); };
+      lockPortrait();
+      const onFs = function () { if (document.fullscreenElement || document.webkitFullscreenElement) lockPortrait(); };
       document.addEventListener("fullscreenchange", onFs); document.addEventListener("webkitfullscreenchange", onFs);
     }
     resize();
