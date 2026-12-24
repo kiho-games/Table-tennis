@@ -77,12 +77,14 @@
   .minibar{position:absolute;top:6px;left:6px;z-index:4;display:flex;flex-direction:column;gap:4px;max-height:calc(100% - 12px);flex-wrap:wrap}
   .minibar .tbtoggle{height:28px;min-width:30px;padding:0 7px;font-size:13px;background:rgba(27,33,41,.78)}
   .minibar .tbtoggle.on{background:var(--accent)}
-  .fbbtn{position:absolute;left:10px;bottom:12px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:15px;
-    background:rgba(200,20,30,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .fbbtn.bh{background:rgba(25,26,30,.82)}
-  .fbbtn small{font-size:10px;font-weight:600;opacity:.85;margin-top:1px}
+  .fbbtn{position:absolute;left:10px;bottom:12px;z-index:5;display:flex;flex-direction:row;gap:8px}
   .fbbtn.hidden{display:none}
+  .fbbtn button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;font-size:14px;font-family:inherit;padding:0;opacity:.55;
+    box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .12s,opacity .12s}
+  .fbbtn .fh{background:rgba(200,20,30,.8)} .fbbtn .bh{background:rgba(25,26,30,.86)}
+  .fbbtn button.on{opacity:1;border-color:#ffd84a;transform:scale(1.08)}
+  .fbbtn button small{font-size:10px;font-weight:600;opacity:.9;margin-top:1px;min-height:12px}
   body:not(.tbcollapsed) #miniExpand{display:none}
   /* 점수판 (위쪽 가운데) */
   .scoreboard{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:stretch;gap:0;
@@ -382,7 +384,7 @@
       <button id="miniGrip" class="tbtoggle" title="라켓 그립: 쉐이크핸드 · 펜홀더 (K)">쉐</button>
       <button id="miniFs" class="tbtoggle" title="전체 화면 (F)">⛶</button>
     </div>
-    <button id="fbBtn" class="fbbtn hidden" title="포핸드 · 백핸드 (B) · 누를 때마다 자동 → 포핸드 → 백핸드">포핸드<small>자동</small></button>
+    <div id="fbBtn" class="fbbtn hidden"><button id="fbF" class="fh" title="포핸드로 치기 (다시 누르면 자동)">포핸드<small></small></button><button id="fbB" class="bh" title="백핸드로 치기 (다시 누르면 자동) · B 키">백핸드<small></small></button></div>
     <div id="score" class="scoreboard">
       <div class="sb-p me" id="sbP0"><span class="sv" id="sv0"></span><span class="nm" id="nm0">나</span><span class="gm" id="gm0">0</span><span class="pt" id="pt0">0</span></div>
       <div class="sb-mid"><span id="sbGame">1게임</span><b id="sbTag"></b></div>
@@ -2596,9 +2598,18 @@
     const on = padOn() && !anyModal();
     b.classList.toggle("hidden", !on);
     if (!on) return;
-    const lbl = (pad.bh ? "백핸드" : "포핸드") + "<small>" + (S.fb === "auto" ? "자동" : "고정") + "</small>";
-    if (b.innerHTML !== lbl) b.innerHTML = lbl;
-    b.classList.toggle("bh", pad.bh);
+    // 지금 치는 면이 밝게 · 고른 면은 '고정' · 자동이면 지금 면에 '자동'
+    [["fbF", false], ["fbB", true]].forEach(function (q) {
+      const e = $(q[0]), on = pad.bh === q[1], t = (S.fb === (q[1] ? "bh" : "fh")) ? "고정" : (S.fb === "auto" && on ? "자동" : "");
+      e.classList.toggle("on", on); const sm = e.querySelector("small"); if (sm.textContent !== t) sm.textContent = t;
+    });
+  }
+  // 포핸드 · 백핸드 버튼: 누르면 그쪽으로 고정 · 고정된 버튼을 다시 누르면 자동
+  function pickFB(v) {
+    S.fb = S.fb === v ? "auto" : v; saveS();
+    padSideUpdate();
+    flash(S.fb === "auto" ? "포핸드 · 백핸드 자동 (라켓 위치로)" : S.fb === "fh" ? "포핸드로 치기" : "백핸드로 치기", "#8fd0ff", 1.2);
+    dirty = true;
   }
   function cycleFB() {
     S.fb = S.fb === "auto" ? "fh" : S.fb === "fh" ? "bh" : "auto"; saveS();
@@ -2640,7 +2651,7 @@
     dirty = true;
   }
   // 손가락은 실제로 라켓을 쥔 자리 (면 아래쪽 · 어깨 근처) · 마우스는 면 가운데
-  function padFromPtr(p, touch, jump) { padSet(p[0], p[1] - (touch ? padR(p[1], p[0]) * 0.55 : 0), jump); }
+  function padFromPtr(p, touch, jump) { padSet(p[0], p[1] - (touch ? padR(p[1], p[0]) * 2.1 : 0), jump); }
   // 최근 0.09초 라켓 빠르기 (화면 px/초) · 멈춰 있으면 0
   function padVel() {
     const h = pad.hist, n = h.length, now = performance.now();
@@ -2771,8 +2782,20 @@
     if (pad.th === null) pad.th = tth;
     pad.th += (tth - pad.th) * 0.35;
     const fl = clamp(1 - (performance.now() - pad.hitT) / 180, 0, 1);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(pad.th);
-    drawBladeArt(r, fl, S.grip === "pen", S.rubber === "pips", pad.bh && S.grip !== "pen");
+    // 라켓 그림은 작게(0.55배) · 맞는 자리 바로 아래에 (러버 윗부분이 맞는 자리에 걸침)
+    const PS = 0.55, ox = -Math.sin(pad.th) * r * 0.95, oy = Math.cos(pad.th) * r * 0.95;
+    ctx.save(); ctx.translate(x + ox, y + oy); ctx.rotate(pad.th);
+    drawBladeArt(r * PS, fl, S.grip === "pen", S.rubber === "pips", pad.bh && S.grip !== "pen");
+    ctx.restore();
+    // 공이 맞는 자리: 고리 + 가운데 십자 (안쪽 점선 = 정타) · 맞는 순간 번쩍
+    ctx.save();
+    ctx.globalAlpha = 0.16 + 0.4 * fl; ctx.fillStyle = fl > 0 ? "#ffb070" : (pad.bh && S.grip !== "pen" ? "#9aa0a8" : "#ff6b6b");
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.9; ctx.lineWidth = 2; ctx.strokeStyle = pad.bh ? "#e6e9ee" : "#ffd84a";
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 0.6; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y, r * 0.35, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const c = Math.max(4, r * 0.16); ctx.globalAlpha = 0.85; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x - c, y); ctx.lineTo(x + c, y); ctx.moveTo(x, y - c); ctx.lineTo(x, y + c); ctx.stroke();
     ctx.restore();
   }
   // 실제 라켓 모양 (면 가운데가 0,0 · 손잡이는 +y): 나무 손잡이(셰이크 = 길고 끝이 벌어짐 · 펜홀더 = 짧고 코르크) ·
@@ -3192,7 +3215,8 @@
   $("miniGrip").addEventListener("click", toggleGrip); gripRender();
   // 포 · 백 버튼: 캔버스 조작(라켓)과 섞이지 않게 눌림을 여기서 끝냄
   $("fbBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-  $("fbBtn").addEventListener("click", function (e) { e.stopPropagation(); cycleFB(); });
+  $("fbF").addEventListener("click", function (e) { e.stopPropagation(); pickFB("fh"); });
+  $("fbB").addEventListener("click", function (e) { e.stopPropagation(); pickFB("bh"); });
   $("tbFs").addEventListener("click", toggleFs); $("miniFs").addEventListener("click", toggleFs);
   $("tbPause").addEventListener("click", function () { setPaused(!G.paused); }); $("miniPause").addEventListener("click", function () { setPaused(!G.paused); });
   $("resumeBtn").addEventListener("click", function () { setPaused(false); });
