@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  KCO 탁구 게임 v1.0 · 실제 규격 탁구 연습 · 대전
+  KCO 탁구 게임 v1.1 · 실제 규격 탁구 연습 · 대전
   Copyright (c) 2026 KCO <kihochoi.business@gmail.com>. All rights reserved.
 
   본 소스 코드와 게임 기능(공 비행 · 회전 · 바운드 물리, 스와이프 타구 조작, 타구 자동 구분,
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>KCO 탁구 게임 v1.0</title>
+<title>KCO 탁구 게임 v1.1</title>
 <style>
   :root{
     --bg:#12161c;--panel:#1b2129;--line:#2c3642;--txt:#e8edf3;--muted:#8b98a8;--accent:#4cc38a;
@@ -341,7 +341,7 @@
 <div id="app">
   <div class="header"><div class="appbar">
     <div class="titlerow">
-      <h1 class="apptitle"><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn" title="릴리즈 노트 보기">v1.0</small></h1>
+      <h1 class="apptitle"><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn" title="릴리즈 노트 보기">v1.1</small></h1>
       <button id="tbToggle" class="tbtoggle" title="버튼 줄 접기 (H)">▲ 버튼 접기</button>
     </div>
     <div class="toolbar">
@@ -443,7 +443,7 @@
       <a href="/#settings/profile" id="kcoSet">⚙️ 설정</a>
       <button id="kcoLogout">로그아웃</button>
     </div>
-    <h2><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn2">v1.0 · 릴리즈 노트</small></h2>
+    <h2><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn2">v1.1 · 릴리즈 노트</small></h2>
     <div class="mtabs" id="mtabs">
       <button data-mt="play" class="on">🏓 대전</button>
       <button data-mt="practice">🎯 연습</button>
@@ -497,7 +497,7 @@
       <button id="setBtn2" class="ghostbtn">⚙ 설정</button>
       <button id="menuClose" class="ghostbtn">닫기</button>
     </div>
-    <div class="copyright">KCO 탁구 게임 v1.0 · © 2026 KCO · All rights reserved · <a href="mailto:kihochoi.business@gmail.com">✉️ 문의</a></div>
+    <div class="copyright">KCO 탁구 게임 v1.1 · © 2026 KCO · All rights reserved · <a href="mailto:kihochoi.business@gmail.com">✉️ 문의</a></div>
   </div>
 </div>
 
@@ -509,6 +509,7 @@
       <div class="menutitle">경기</div>
       <div class="setrow"><label>선승 게임 수</label><select id="setBestOf"><option value="3">3게임</option><option value="5">5게임</option><option value="7">7게임</option></select><span></span></div>
       <div class="setrow"><label>손잡이</label><select id="setHand"><option value="R">오른손잡이</option><option value="L">왼손잡이</option></select><span></span></div>
+      <div class="setrow"><label>치는 방식</label><select id="setCtl"><option value="pad">라켓 잡고 치기 (라켓이 손가락을 따라가 공에 닿으면 침)</option><option value="swipe">쓸어 치기 (맞는 순간에 화면 쓸기)</option></select><span></span></div>
       <div class="setrow"><label>움직이기</label><select id="setMove"><option value="auto">자동 발놀림 (치는 데만 집중)</option><option value="manual">직접 움직이기 (A · D · 왼쪽 손가락)</option></select><span></span></div>
       <div class="setrow"><label>타이밍 판정</label><select id="setTiming"><option value="160">쉬움 · ±160ms</option><option value="80">보통 · ±80ms (기본)</option><option value="50">어려움 · ±50ms</option></select><span></span></div>
       <div class="setrow"><label>타이밍 고리 표시</label><input type="checkbox" id="setRing"><span></span><small>공을 칠 자리에 줄어드는 고리를 그려 맞는 순간을 알려 줍니다</small></div>
@@ -517,7 +518,7 @@
       <div class="menutitle">라켓 · 탁구대</div>
       <div class="setrow"><label>그립</label><select id="setGrip"><option value="shake">쉐이크핸드</option><option value="pen">펜홀더</option></select><span></span></div>
       <div class="setrow"><label>러버</label><select id="setRubber"><option value="flat">평면 러버 (회전 많음)</option><option value="pips">숏핌플 (빠르고 회전 영향 적음)</option></select><span></span></div>
-      <div class="setrow"><label>탁구대 색</label><select id="setTable"><option value="blue">파랑</option><option value="green">초록</option><option value="black">검정</option><option value="sky">하늘색</option></select><span></span></div>
+      <div class="setrow"><label>탁구대 색</label><select id="setTable"><option value="real">실제 경기용 · 파랑 (기본)</option><option value="pro">짙은 회색 · 받침대</option><option value="blue">파랑</option><option value="green">초록</option><option value="black">검정</option><option value="sky">하늘색</option></select><span></span></div>
     </div>
     <div class="setsec">
       <div class="menutitle">소리</div>
@@ -1275,10 +1276,11 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
   const SET_VER = 1;
-  const SET_DEFAULT = { ver: SET_VER, bestOf: 3, hand: "R", move: "auto", timing: 80, ring: true, grip: "shake", rubber: "flat", table: "blue",
+  const SET_DEFAULT = { ver: SET_VER, bestOf: 3, hand: "R", move: "auto", ctl: "pad", timing: 80, ring: true, grip: "shake", rubber: "flat", table: "real",
                         sound: true, vol: 80, view: 1, spinView: false, traj: false, collapsed: true, aiLv: 1, quizLv: 1 };
   let S = (function () { const s = LS.get("tt.settings", null); return s && s.ver === SET_VER ? Object.assign({}, SET_DEFAULT, s) : Object.assign({}, SET_DEFAULT); })();
   function saveS() { LS.set("tt.settings", S); }
+  if (S.table2 !== 2) { S.table = "real"; S.table2 = 2; saveS(); }
   (function () { const ph = LS.get("tt.phys", null); if (ph && ph.ver === T.PHYS_VER) T.setPhys(ph.v); })();
   function savePhys() { LS.set("tt.phys", { ver: T.PHYS_VER, v: T.getPhys() }); }
   const HAND = function () { return S.hand === "L" ? -1 : 1; };
@@ -1382,7 +1384,7 @@
     if (S.view === 0) { cam = null; return; }
     const py = G.camY;
     let eye, tgt, fov, hmin;
-    if (S.view === 1) { eye = [-HL - 1.2, py * 0.55, 0.74]; tgt = [0.45, py * 0.25, -0.12]; fov = 56; hmin = 74; }
+    if (S.view === 1) { eye = [-HL - 1.15, py * 0.55, 0.98]; tgt = [0.5, py * 0.25, -0.25]; fov = 56; hmin = 74; }
     else { eye = [-1.9, -3.3, 2.0]; tgt = [0.1, 0, -0.2]; fov = 40; hmin = 60; }
     const o = camOf(S.view);
     let d = sub(eye, tgt);
@@ -1466,6 +1468,8 @@
   }
 
   const SKIN = {
+    real: { top: "#1d58a6", side: "#163f7a", leg: "#30353d", floor: "#1c2430", court: "#8c3a32", real: true },
+    pro: { top: "#34373c", side: "#b0222c", leg: "#8d9096", floor: "#183f72", court: "#215597", base: true },
     blue: { top: "#1f5fb0", side: "#123a6c", leg: "#9aa3ad", floor: "#183f72", court: "#215597" },
     green: { top: "#1d7a4a", side: "#11502f", leg: "#7a5631", floor: "#183f72", court: "#215597" },
     black: { top: "#23272e", side: "#14171b", leg: "#c9ced6", floor: "#183f72", court: "#215597" },
@@ -1547,6 +1551,30 @@
     const sk = SKIN[S.table] || SKIN.blue;
     if (S.view === 0) {
       polyV([[-HL - 0.02, -HW - 0.02, 0], [HL + 0.02, -HW - 0.02, 0], [HL + 0.02, HW + 0.02, 0], [-HL - 0.02, HW + 0.02, 0]], sk.side);
+    } else if (sk.real) {
+      drawRealBase(sk);
+    } else if (sk.base) {
+      // 통짜 받침대: 상판 아래에서 바닥으로 살짝 좁아지는 콘크리트 덩어리 · 먼 면부터 그림
+      const zb = -0.045, zt2 = zb - 0.01;
+      const tp = [[-(HL - 0.14), -(HW - 0.08)], [HL - 0.14, -(HW - 0.08)], [HL - 0.14, HW - 0.08], [-(HL - 0.14), HW - 0.08]];
+      const bt = [[-(HL - 0.42), -(HW - 0.24)], [HL - 0.42, -(HW - 0.24)], [HL - 0.42, HW - 0.24], [-(HL - 0.42), HW - 0.24]];
+      const faces = [];
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4, mx = (tp[i][0] + tp[j][0]) / 2, my = (tp[i][1] + tp[j][1]) / 2;
+        faces.push({ q: [V(tp[i][0], tp[i][1], zt2), V(tp[j][0], tp[j][1], zt2), V(bt[j][0], bt[j][1], FLOOR), V(bt[i][0], bt[i][1], FLOOR)], d: toCam(V(mx, my, (zt2 + FLOOR) / 2))[2], i: i });
+      }
+      faces.sort(function (a, b) { return b.d - a.d; });
+      const shade = ["#6f7277", "#8a8d92", "#7c7f84", "#96999e"];
+      faces.forEach(function (f) { polyV(f.q, shade[f.i], "rgba(0,0,0,.35)", 1); });
+      // 받침대 위 그림자 띠 (상판 바로 아래)
+      polyV([V(tp[0][0], tp[0][1], zt2), V(tp[1][0], tp[1][1], zt2), V(tp[2][0], tp[2][1], zt2), V(tp[3][0], tp[3][1], zt2)], "#26282c");
+      // 두꺼운 상판 옆면 (붉은 테두리)
+      const c = [[-HL, -HW], [HL, -HW], [HL, HW], [-HL, HW]];
+      for (let i = 0; i < 4; i++) {
+        const a = c[i], b = c[(i + 1) % 4];
+        polyV([V(a[0], a[1], 0), V(b[0], b[1], 0), V(b[0], b[1], zb), V(a[0], a[1], zb)], "#1c1e22");
+        polyV([V(a[0], a[1], 0), V(b[0], b[1], 0), V(b[0], b[1], -0.012), V(a[0], a[1], -0.012)], sk.side);
+      }
     } else {
       // 다리 · 받침
       const lw = function (z) { return z; };
@@ -1571,12 +1599,69 @@
     }
     polyV([V(-HL, -HW, 0), V(HL, -HW, 0), V(HL, HW, 0), V(-HL, HW, 0)], sk.top);
     // 흰 라인: 가장자리 20mm · 가운데 3mm
-    const wl = "#f4f6f8", e = 0.02;
+    const wl = "#f4f6f8", e = sk.base ? 0.03 : 0.02;
     polyV([V(-HL, HW - e, 0), V(HL, HW - e, 0), V(HL, HW, 0), V(-HL, HW, 0)], wl);
     polyV([V(-HL, -HW, 0), V(HL, -HW, 0), V(HL, -HW + e, 0), V(-HL, -HW + e, 0)], wl);
     polyV([V(-HL, -HW, 0), V(-HL + e, -HW, 0), V(-HL + e, HW, 0), V(-HL, HW, 0)], wl);
     polyV([V(HL - e, -HW, 0), V(HL, -HW, 0), V(HL, HW, 0), V(HL - e, HW, 0)], wl);
-    lineV(V(-HL, 0, 0), V(HL, 0, 0), "rgba(244,246,248,.85)", 1);
+    lineV(V(-HL, 0, 0), V(HL, 0, 0), "rgba(244,246,248,.85)", sk.base ? 2 : 1);
+    if (sk.real) drawRealTopExtras();
+  }
+  // 실제 경기용 탁구대 아래: 바닥 그림자 · 테두리 틀 · 접이식 두 판의 철제 다리 · 바퀴 · 상판 두께
+  function drawRealBase(sk) {
+    // 바닥 그림자 (조명 바로 아래)
+    polyV([V(-HL - 0.08, -HW - 0.1, FLOOR), V(HL + 0.08, -HW - 0.1, FLOOR), V(HL + 0.08, HW + 0.1, FLOOR), V(-HL - 0.08, HW + 0.1, FLOOR)], "rgba(0,0,0,.32)");
+    polyV([V(-HL + 0.2, -HW + 0.15, FLOOR), V(HL - 0.2, -HW + 0.15, FLOOR), V(HL - 0.2, HW - 0.15, FLOOR), V(-HL + 0.2, HW - 0.15, FLOOR)], "rgba(0,0,0,.25)");
+    const steel = sk.leg, hi = "#59606b";
+    const bar = function (a, b, w, col) {
+      const pa = P(a[0], a[1], a[2]), pb = P(b[0], b[1], b[2]); if (!pa || !pb) return;
+      ctx.strokeStyle = col || steel; ctx.lineCap = "butt"; ctx.lineWidth = Math.max(1.5, w * (pa[2] + pb[2]) / 2);
+      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+    };
+    const wheel = function (x, y) {
+      const p = P(x, y, FLOOR + 0.04); if (!p) return;
+      const r = Math.max(2, 0.04 * p[2]);
+      ctx.fillStyle = "#15181c"; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill();
+      ctx.fillStyle = "#6b727d"; ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.4, 0, 7); ctx.fill();
+    };
+    const zA = -0.11;                                        // 테두리 틀 아래
+    // 판마다 (내 쪽 · 상대 쪽): 끝 쪽 다리 2개 + 가운데 쪽 바퀴 달린 받침 2개 · 가로대
+    [-1, 1].forEach(function (s) {
+      const xe = s * (HL - 0.32), xc = s * 0.42, yl = HW - 0.22;
+      [-1, 1].forEach(function (k) {
+        bar([xe, k * yl, zA], [xe, k * yl, FLOOR + 0.02], 0.045);                 // 끝 쪽 다리
+        bar([xe, k * yl, FLOOR + 0.02], [xe, k * yl, FLOOR], 0.06, "#111");       // 고무 발
+        bar([xc, k * (yl - 0.08), zA], [xc + s * 0.08, k * (yl - 0.08), FLOOR + 0.08], 0.04); // 가운데 받침 (살짝 기울어짐)
+        wheel(xc + s * 0.08, k * (yl - 0.08));
+        bar([xc, k * (yl - 0.08), zA], [xe, k * yl, FLOOR + 0.3], 0.025, hi);    // 대각 버팀대
+      });
+      bar([xe, -yl, FLOOR + 0.18], [xe, yl, FLOOR + 0.18], 0.035);                // 다리 사이 가로대
+      bar([xc + s * 0.06, -(yl - 0.08), FLOOR + 0.2], [xc + s * 0.06, yl - 0.08, FLOOR + 0.2], 0.03);
+    });
+    // 테두리 틀 (상판 아래 둘레 · 짙은 회색) · 가운데 두 판 사이 틈
+    const ins = 0.05, c = [[-HL + ins, -HW + ins], [HL - ins, -HW + ins], [HL - ins, HW - ins], [-HL + ins, HW - ins]];
+    for (let i = 0; i < 4; i++) {
+      const a = c[i], b = c[(i + 1) % 4];
+      polyV([V(a[0], a[1], -0.025), V(b[0], b[1], -0.025), V(b[0], b[1], zA), V(a[0], a[1], zA)], "#23272d");
+    }
+    [-0.015, 0.015].forEach(function (x) { polyV([V(x, -HW + ins, -0.025), V(x, HW - ins, -0.025), V(x, HW - ins, zA), V(x, -HW + ins, zA)], "#1d2025"); });
+    // 상판 두께 25mm (옆면) · 위쪽 모서리 살짝 밝게
+    const t = [[-HL, -HW], [HL, -HW], [HL, HW], [-HL, HW]];
+    for (let i = 0; i < 4; i++) {
+      const a = t[i], b = t[(i + 1) % 4];
+      polyV([V(a[0], a[1], 0), V(b[0], b[1], 0), V(b[0], b[1], -0.025), V(a[0], a[1], -0.025)], sk.side);
+    }
+  }
+  // 실제 탁구대: 상판의 은은한 조명 반사 · 두 판 사이 이음매 · 네트 기둥 · 죔쇠
+  function drawRealTopExtras() {
+    if (S.view === 0) return;
+    // 조명 반사: 가운데가 가장 밝고 바깥으로 갈수록 옅게 (여러 겹)
+    ctx.save();
+    for (let i = 1; i <= 4; i++) {
+      const k = 1 - i * 0.18; ctx.globalAlpha = 0.018;
+      polyV([V(-HL * k, -HW * k * 0.8, 0), V(HL * k, -HW * k * 0.8, 0), V(HL * k, HW * k * 0.8, 0), V(-HL * k, HW * k * 0.8, 0)], "#ffffff");
+    }
+    ctx.restore();
   }
   function drawNet() {
     const sk = SKIN[S.table] || SKIN.blue; void sk;
@@ -1591,10 +1676,18 @@
     for (let z = 0.03; z < NETH - 0.01; z += 0.03) lineV(V(0, -NETW, z), V(0, NETW, z), "#9fb0c8", 0.6);
     ctx.restore();
     polyV([V(0, -NETW, NETH - 0.015), V(0, NETW, NETH - 0.015), V(0, NETW, NETH), V(0, -NETW, NETH)], "#f4f6f8");
+    const real = (SKIN[S.table] || {}).real;
     [-1, 1].forEach(function (s) {
-      const a = P(0, s * NETW, -0.03), b = P(0, s * NETW, NETH + 0.005);
+      if (real) {
+        // 죔쇠: 탁구대 옆 가장자리를 위아래로 물고 · 기둥까지 팔이 나옴
+        polyV([V(-0.025, s * (HW - 0.03), 0.012), V(0.025, s * (HW - 0.03), 0.012), V(0.025, s * NETW, 0.012), V(-0.025, s * NETW, 0.012)], "#1a2230", "rgba(0,0,0,.5)", 1);
+        polyV([V(-0.025, s * HW, 0.012), V(0.025, s * HW, 0.012), V(0.025, s * HW, -0.05), V(-0.025, s * HW, -0.05)], "#141a24");
+        polyV([V(-0.02, s * NETW, 0.012), V(0.02, s * NETW, 0.012), V(0.02, s * NETW, -0.04), V(-0.02, s * NETW, -0.04)], "#141a24");
+      }
+      const a = P(0, s * NETW, real ? 0.01 : -0.03), b = P(0, s * NETW, NETH + 0.005);
       if (!a || !b) return;
-      ctx.strokeStyle = "#2a2f36"; ctx.lineWidth = Math.max(2, 0.02 * b[2]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.strokeStyle = real ? "#1a2230" : "#2a2f36"; ctx.lineWidth = Math.max(2, (real ? 0.03 : 0.02) * b[2]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      if (real) { ctx.fillStyle = "#f4f6f8"; ctx.beginPath(); ctx.arc(b[0], b[1], Math.max(1.5, 0.018 * b[2]), 0, 7); ctx.fill(); }
     });
   }
   // 공 그림자: 탁구대 위면 탁구대에, 아니면 바닥에 (높을수록 흐리고 큼)
@@ -1691,7 +1784,7 @@
     ctx.fillStyle = ghost ? "rgba(255,255,255,.25)" : "#5a3a1e";
     ctx.fillRect(-rr * 0.16, rr * 0.75, rr * 0.32, rr * 1.15);
     ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * clamp(Math.cos(tilt) * 1.05, 0.25, 1.05), 0, 0, 7);
-    ctx.fillStyle = ghost ? "rgba(120,200,255,.28)" : (side === G.mySide ? "#c8282d" : "#1c1c1c"); ctx.fill();
+    ctx.fillStyle = ghost ? "rgba(120,200,255,.28)" : (side === G.mySide ? "#1c1c1c" : "#d62f35"); ctx.fill();
     ctx.lineWidth = Math.max(1, rr * 0.08); ctx.strokeStyle = ghost ? "#8fd0ff" : "#111"; ctx.stroke();
     ctx.restore();
   }
@@ -1739,8 +1832,9 @@
       const pl = replay.on ? replay.pl[s] : G.pl[s], dir = T.dirOf(s);
       if (G.ctl[s] === "none") continue;
       const me = s === G.mySide && G.ctl[s] === "me";
-      if (!(s === G.mySide && S.view === 1)) items.push({ d: dep(-dir * (HL + 0.6), pl.y, -0.2), f: (function (side) { return function () { drawPlayer(side); }; })(s) });
+      // 선수 몸은 그리지 않음: 라켓만 떠 있음
       if (G.ctl[s] === "machine") continue;
+      if (me && padOn()) continue;
       items.push({ d: dep(pl.rx, pl.ry, pl.rz) - 0.002, f: (function (side, p) { return function () {
         drawRacket(side, p.rx, p.ry, p.rz, me && S.view === 1 ? 0.38 : 1, p.face || 0);
       }; })(s, pl) });
@@ -1752,6 +1846,8 @@
     drawHints();
     drawRing();
     drawSwipe();
+    drawLand();
+    drawPad();
     if (replay.on) drawReplayInfo();
   }
   function drawMachine() {
@@ -1807,7 +1903,7 @@
   }
   // 타이밍 고리: 칠 자리에 고리가 줄어들어 공 크기가 되는 순간이 맞는 순간
   function drawRing() {
-    if (!S.ring || replay.on) return;
+    if (!S.ring || replay.on || S.ctl === "pad") return;
     const inc = G.inc;
     if (!inc || !inc.ok || inc.side !== G.mySide || G.ctl[G.mySide] !== "me" || G.phase !== "rally" || G.swung[G.mySide]) return;
     const left = inc.tStar - G.gt;
@@ -1888,6 +1984,7 @@
       for (let i = 0; i < ev.length; i++) onBallEvent(ev[i]);
     }
     runSched();
+    if (S.ctl === "pad") padCheck();
     modeTick();
   }
   function onBallEvent(e) {
@@ -1904,7 +2001,16 @@
   function predictIncoming(recv) {
     if (!G.ball) { G.inc = null; return; }
     const pc = T.predictContact(G.ball, recv);
-    G.inc = { side: recv, ok: pc.ok, why: pc.why, tStar: G.gt + (pc.t || 0), tBounce: G.gt + (pc.tBounce || 0), state: pc.state, path: pc.path };
+    G.inc = { side: recv, ok: pc.ok, why: pc.why, tStar: G.gt + (pc.t || 0), tBounce: G.gt + (pc.tBounce || 0), state: pc.state, path: pc.path, land: landOf(G.ball, recv) };
+  }
+  // 받는 쪽 코트에 처음 튈 자리 [x, y] (없으면 null)
+  function landOf(b0, side) {
+    const b = T.copyBall(b0), ev = [];
+    for (let i = 0; i < 240 * 2.5; i++) {
+      T.step(b, ev);
+      while (ev.length) { const e = ev.shift(); if (e.type === "table" && e.side === side) return [e.x, e.y]; if (e.type === "floor") return null; }
+    }
+    return null;
   }
   // 타구 적용 (누가 쳤든 같은 길)
   function applyHit(side, res, remote) {
@@ -1981,7 +2087,7 @@
     if (G.phase !== "ready" || serverSide() !== side) return;
     const pl = G.pl[side];
     G.ball = T.tossBall(side, pl.y + (side === G.mySide ? 0 : 0), h || 0.34);
-    G.phase = "toss"; G.tossAt = G.gt;
+    G.phase = "toss"; G.tossAt = G.gt; G.riseWarn = false; G.tossTop = h || 0.34;
     if (G.rec) G.rec = newRec();
     if (G.mode === "net" && side === G.mySide) netToss();
     updateHUD();
@@ -2392,7 +2498,7 @@
     return { kind: kind, power: power, aim: aim, curve: Math.abs(curve) > 0.15 ? curve : 0 };
   }
   function onSwing(g) {
-    if (G.paused || replay.on) return;
+    if (G.paused || replay.on || S.ctl === "pad") return;
     const side = G.mySide;
     if (G.ctl[side] !== "me") return;
     if (G.phase === "toss" && G.rally && G.rally.hits === 0 && G.rally.server === side) { serveHit(side, classify(g, 0.2, true)); return; }
@@ -2413,6 +2519,168 @@
       applyHit(side, res);
     };
     if (G.gt < inc.tBounce + 0.02) at(inc.tBounce + 0.02 - G.gt, go); else go();
+  }
+  // ---------- 라켓 잡고 치기: 라켓이 손가락(마우스)을 따라가고 · 공에 닿는 순간 라켓이 움직이던 방향 · 빠르기로 침 ----------
+  //   닿음 판정은 화면에서 (라켓 면 원 ↔ 공) · 화면 사이 라켓 움직임은 1/240초마다 이어서 확인 (빠르게 휘둘러도 지나치지 않음)
+  //   화면 위로 올리면 라켓이 앞으로 나간 것 (짧은 공도 받음) · 가운데에 맞으면 정타 · 가장자리면 빗나감
+  const pad = { x: 0, y: 0, lx: 0, ly: 0, k: 1, hist: [], init: false, hitAt: 0, hitT: 0 };
+  function padOn() { return S.ctl === "pad" && G.ctl[G.mySide] === "me" && !replay.on && G.mode !== "idle"; }
+  function padR(y) { return Math.max(18, Math.min(W, H) * 0.1 * (0.6 + 0.4 * clamp(y / H, 0, 1))); }
+  function padSet(x, y, jump) {
+    x = clamp(x, 0, W); y = clamp(y, H * 0.06, H);
+    if (!pad.init || jump) { pad.lx = x; pad.ly = y; pad.hist.length = 0; }
+    pad.x = x; pad.y = y; pad.init = true;
+    pad.hist.push([x, y, performance.now()]); if (pad.hist.length > 16) pad.hist.shift();
+    dirty = true;
+  }
+  // 손가락은 손잡이를 잡은 것처럼 라켓 면보다 조금 아래 (면이 손가락에 가리지 않게)
+  function padFromPtr(p, touch, jump) { padSet(p[0], p[1] - (touch ? padR(p[1]) * 0.9 : 0), jump); }
+  // 최근 0.09초 라켓 빠르기 (화면 px/초) · 멈춰 있으면 0
+  function padVel() {
+    const h = pad.hist, n = h.length, now = performance.now();
+    if (n < 2 || now - h[n - 1][2] > 70) return [0, 0];
+    let j = n - 1; while (j > 0 && h[n - 1][2] - h[j - 1][2] <= 90) j--;
+    if (j === n - 1) j = n - 2;
+    const a = h[j], c = h[n - 1], dt = Math.max(0.012, (c[2] - a[2]) / 1000);
+    return [(c[0] - a[0]) / dt, (c[1] - a[1]) / dt];
+  }
+  // 라켓 움직임 → 타구 (쓸어 치기와 같은 종류 · 힘 · 겨냥)
+  function padShot(contactZ, serve, offLat) {
+    const v = padVel(), ax = screenAxes(), md = Math.min(W, H) || 400;
+    const fwd = (v[0] * ax.f[0] + v[1] * ax.f[1]) / md, lat = (v[0] * ax.r[0] + v[1] * ax.r[1]) / md, sp = Math.hypot(fwd, lat);
+    const aim = clamp(lat / Math.max(1.4, Math.abs(fwd)) * 1.2 + offLat * 0.3, -1, 1);
+    if (serve) {
+      let kind, curve = 0;
+      if (sp < 0.9) kind = "serveNone";
+      else if (Math.abs(lat) > Math.abs(fwd) * 2) { kind = "serveSide"; curve = (lat >= 0 ? 1 : -1) * 0.7; }
+      else kind = fwd >= 0 ? "serveTop" : "serveBack";
+      return { kind: kind, power: clamp(0.2 + sp / 6, 0.2, 1), aim: kind === "serveSide" ? aim * 0.4 : aim, curve: curve, sp: sp };
+    }
+    let kind, power;
+    if (sp < 0.7 || Math.abs(fwd) < 0.5) { kind = "block"; power = 0.25; }
+    else if (fwd > 0) { kind = contactZ > 0.28 && fwd > 3.2 ? "smash" : fwd < 1.1 ? "block" : "drive"; power = clamp((fwd - 0.7) / 3.6, 0, 1); }
+    else { kind = -fwd < 1.8 ? "push" : "cut"; power = clamp((-fwd - 0.5) / 3.2, 0, 1); }
+    return { kind: kind, power: power, aim: aim, curve: 0, sp: sp };
+  }
+  // 서브 준비 공 (끝줄 뒤 · 서는 자리)
+  // 서브 공: 끝줄 뒤 손바닥 위 (토스 시작 자리와 같음)
+  function padServeBall() { const s = G.mySide; return { x: -T.dirOf(s) * (HL + 0.12), y: G.pl[s].y, z: 0.04 }; }
+  function padServeScreen() { const sb = padServeBall(), q = P(sb.x, sb.y, S.view === 0 ? 0 : sb.z); return q; }
+  function myServeReady() { return padOn() && G.phase === "ready" && G.rally && G.rally.server === G.mySide && G.mode !== "quiz" && !G.paused; }
+  // 손바닥 공을 잡았나 (공 둘레를 넉넉히)
+  function padNearServe(p) { const q = padServeScreen(); if (!q) return false; return Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.max(34, R * q[2] * 5); }
+  // 좌우로 끌어 서브 자리 고르기: 화면 이동을 탁구대 가로(y) 방향으로 바꿈
+  function holdMove(g, p) {
+    const sb = padServeBall(), a = P(sb.x, g.y0, S.view === 0 ? 0 : sb.z), b = P(sb.x, g.y0 + 0.1, S.view === 0 ? 0 : sb.z);
+    if (!a || !b) return;
+    const vx = (b[0] - a[0]) * 10, vy = (b[1] - a[1]) * 10, l2 = vx * vx + vy * vy || 1;
+    const d = ((p[0] - g.pts[0][0]) * vx + (p[1] - g.pts[0][1]) * vy) / l2;
+    const pl = G.pl[G.mySide]; pl.y = clamp(g.y0 + d, -0.7, 0.7); pl.my = pl.y; dirty = true;
+  }
+  // 손을 떼는 순간 위로 튕겼으면 토스 (빠를수록 높게 · 규칙: 16cm 이상) · 톡 누르기만 해도 토스
+  function holdRelease(g) {
+    const n = g.pts.length, p1 = g.pts[n - 1], p0 = g.pts[0];
+    let k = n - 1; while (k > 0 && p1[2] - g.pts[k - 1][2] < 100) k--;
+    const q = g.pts[Math.max(0, k - 1)], dt = Math.max(0.016, (p1[2] - q[2]) / 1000), ax = screenAxes(), md = Math.min(W, H) || 400;
+    const up = -((p1[1] - q[1]) / dt) / md, moved = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    void ax;
+    if (up > 0.8) { doToss(G.mySide, clamp(0.2 + (up - 0.8) * 0.07, 0.2, 0.55)); return; }
+    if (moved < (g.touch ? 14 : 8)) doToss(G.mySide, 0.3);
+  }
+  // 지금 라켓으로 칠 수 있는 공
+  function padTarget() {
+    const side = G.mySide;
+    if (G.paused || G.demo || !G.rally) return null;
+    if (G.phase === "toss" && G.ball && !G.ball.visual && !G.ball.dead && G.rally.hits === 0 && G.rally.server === side && G.ball.z >= 0.02) return { b: G.ball, serve: true };
+    if (G.ball && !G.ball.visual && !G.swung[side] && ballLiveFor(side)) return { b: G.ball, serve: false };
+    return null;
+  }
+  function padCheck() {
+    if (!padOn() || !pad.init || (S.view !== 0 && !cam)) return;
+    const tg = padTarget(); if (!tg) return;
+    const b = tg.b, p = P(b.x, b.y, S.view === 0 ? 0 : b.z); if (!p) return;
+    const x = pad.lx + (pad.x - pad.lx) * pad.k, y = pad.ly + (pad.y - pad.ly) * pad.k;
+    const r = padR(y), br = Math.max(3, R * (S.view === 0 ? s2 : p[2]));
+    const dx = p[0] - x, dy = p[1] - y, d = Math.hypot(dx, dy);
+    if (d > r + br) return;
+    if (performance.now() - pad.hitAt < 150) return;
+    const side = G.mySide, ax = screenAxes();
+    const offLat = clamp((dx * ax.r[0] + dy * ax.r[1]) / r, -1.2, 1.2), off = clamp(d / r, 0, 1.3);
+    // 규칙: 토스한 공은 떨어질 때 쳐야 함 → 올라가는 중이면 그냥 지나감
+    if (tg.serve && b.vz > 0) { if (!G.riseWarn) { G.riseWarn = true; flash("공이 떨어질 때 치세요", "#8fd0ff", 0.8); } return; }
+    const inp = padShot(b.z, tg.serve, offLat);
+    if (tg.serve && inp.sp < 0.4) return;           // 서브는 라켓을 휘둘러야 (가만히 대고 있으면 공이 지나감)
+    pad.hitAt = performance.now(); pad.hitT = performance.now();
+    if (tg.serve) {
+      applyHit(side, T.makeHit(T.copyBall(G.ball), side, Object.assign(inp, { serve: true, hand: HAND(), rubber: S.rubber })));
+      return;
+    }
+    G.swung[side] = true;
+    if (S.move === "manual" && Math.abs(b.y - G.pl[side].y) > 0.75) { whiffBy(side, "닿지 않아요 · 공 쪽으로 움직이세요"); modeMiss(); return; }
+    // 가운데에서 먼 만큼 빗나감 (쓸어 치기의 타이밍 오차와 같은 계산 · 가운데 35% 안이면 정타)
+    const win = S.timing, dtMs = (offLat >= 0 ? 1 : -1) * win * (off < 0.35 ? off * 0.6 : off * 1.05);
+    const res = T.makeHit(T.copyBall(G.ball), side, Object.assign(inp, { dtMs: dtMs, win: win, hand: HAND(), rubber: S.rubber }));
+    res.info.pad = true;
+    applyHit(side, res);
+  }
+  // 라켓 그리기 (화면 앞 · 반투명이라 뒤의 공이 보임) · 손잡이는 아래쪽 손을 향함
+  function drawPad() {
+    if (!padOn()) return;
+    if (!pad.init) padSet(W * (0.5 + 0.14 * HAND()), H * 0.8, true);
+    // 서브: 펼친 손바닥 위 공 + 초록 고리 (잡고 좌우로 끌면 자리 · 위로 튕기면 토스)
+    if (myServeReady()) {
+      const q = padServeScreen();
+      if (q) {
+        const br = Math.max(4, R * (S.view === 0 ? s2 : q[2])), pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+        const hw = br * 3.2;
+        ctx.save();
+        // 손바닥 · 손가락 (공 아래)
+        ctx.fillStyle = "#e9c3a0"; ctx.strokeStyle = "rgba(90,55,30,.6)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(q[0], q[1] + br * 1.2, hw, hw * 0.45, 0, 0, 7); ctx.fill(); ctx.stroke();
+        for (let i = 0; i < 4; i++) { const fx = q[0] - hw * 0.75 + i * hw * 0.5; ctx.beginPath(); ctx.ellipse(fx, q[1] + br * 0.4, hw * 0.16, hw * 0.32, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(q[0] + hw * 1.05, q[1] + br * 1.5, hw * 0.4, hw * 0.16, -0.5, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffb347"; ctx.beginPath(); ctx.arc(q[0], q[1], br, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(q[0] - br * 0.35, q[1] - br * 0.35, br * 0.3, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#39e05a"; ctx.lineWidth = 3; ctx.globalAlpha = 0.7 + 0.3 * pulse;
+        ctx.beginPath(); ctx.arc(q[0], q[1], br * 2.4 + pulse * 3, -1.2, 4.6); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // 토스 높이 (규칙 16cm 이상)
+    if (G.phase === "toss" && G.tossTop && G.ball && G.rally && G.rally.server === G.mySide) {
+      const q = P(G.ball.x, G.ball.y, S.view === 0 ? 0 : G.ball.z);
+      if (q) { ctx.save(); ctx.font = "800 12px 'Malgun Gothic',sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#9cf0a8";
+        const tx = "토스 " + Math.round(G.tossTop * 100) + "cm"; ctx.strokeText(tx, q[0] + 12, q[1]); ctx.fillText(tx, q[0] + 12, q[1]); ctx.restore(); }
+    }
+    const x = pad.x, y = pad.y, r = padR(y), hand = HAND();
+    const hx = W / 2 + hand * W * 0.08 - x, hy = H * 1.25 - y;
+    const th = Math.atan2(-hx, hy);
+    const fl = clamp(1 - (performance.now() - pad.hitT) / 180, 0, 1);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(th);
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = "#6b4423"; ctx.fillRect(-r * 0.15, r * 0.86, r * 0.3, r * 1.05);
+    ctx.fillStyle = "#24303a"; ctx.fillRect(-r * 0.16, r * 0.86, r * 0.32, r * 0.14);
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.9, r, 0, 0, 7);
+    ctx.globalAlpha = 0.55 + 0.3 * fl; ctx.fillStyle = fl > 0 ? "#ff8a4a" : "#18191c"; ctx.fill();
+    ctx.globalAlpha = 0.9; ctx.lineWidth = Math.max(2, r * 0.07); ctx.strokeStyle = "#151515"; ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.32, r * 0.35, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
+  // 상대 공이 튈 자리 (하얀 고리 · 튀고 나면 사라짐)
+  function drawLand() {
+    if (S.ctl !== "pad" || replay.on) return;
+    const inc = G.inc;
+    if (!inc || !inc.land || inc.side !== G.mySide || G.ctl[G.mySide] !== "me" || G.phase !== "rally") return;
+    const a = G.gt < inc.tBounce ? 1 : 1 - (G.gt - inc.tBounce) / 0.3; if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = clamp(a, 0, 1) * 0.9; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24 * Math.PI * 2, q = P(inc.land[0] + Math.cos(t) * 0.06, inc.land[1] + Math.sin(t) * 0.06, 0);
+      if (!q) { ctx.restore(); return; }
+      i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+    }
+    ctx.stroke(); ctx.restore();
   }
   function modeMiss() {
     if (G.mc && G.mc.next === Infinity) { G.mc.next = G.gt + gapOf() * 0.7; if (G.cr) G.cr.tries++; mcRender(); }
@@ -2479,7 +2747,8 @@
   function showShotInfo(info, side) {
     const sw = spinWord(info.top, info.side);
     const col = sw.cls === "top" ? "var(--top)" : sw.cls === "back" ? "var(--back)" : sw.cls === "side" ? "var(--side)" : "#c9d1da";
-    const tm = info.timing === "perfect" ? '<span class="tm perfect">완벽!</span>' : info.timing === "good" ? '<span class="tm good">좋아요 ' + (info.dtMs > 0 ? "+" : "") + info.dtMs + "ms</span>" : "";
+    const tm = info.pad ? (info.timing === "perfect" ? '<span class="tm perfect">정타!</span>' : info.timing === "good" ? '<span class="tm good">조금 빗맞음</span>' : '<span class="tm bad">가장자리</span>')
+      : info.timing === "perfect" ? '<span class="tm perfect">완벽!</span>' : info.timing === "good" ? '<span class="tm good">좋아요 ' + (info.dtMs > 0 ? "+" : "") + info.dtMs + "ms</span>" : "";
     const who = G.ctl[side] === "me" ? "" : '<span style="color:var(--muted);font-size:11px">' + escapeHtml(G.names[side]) + "</span> ";
     $("shotInfo").innerHTML = '<span class="k">' + who + escapeHtml(info.name) + "</span>" +
       '<span class="spin"><span class="arr" style="color:' + col + '">' + sw.arr + '</span><span style="color:' + col + '">' + sw.t + "</span></span>" +
@@ -2513,7 +2782,9 @@
     const myServe = (G.phase === "ready") && G.ctl[G.mySide] === "me" && sv === G.mySide && !G.paused && !replay.on && G.mode !== "quiz";
     $("tossBtn").classList.toggle("hidden", !myServe);
     let msg = "";
-    if (myServe) msg = "내 서브 · 🏓 토스(Space · 화면 톡) → 떨어질 때 " + (S.view === 0 ? "오른쪽(상회전) · 왼쪽(하회전)" : "위로(상회전) · 아래로(하회전)") + " 쓸기";
+    if (myServe && S.ctl === "pad") msg = "내 서브 · 손바닥 공을 위로 튕겨 토스 (좌우로 끌면 서브 자리 · 🏓 버튼 · Space) → 떨어질 때 라켓으로";
+    else if (G.phase === "toss" && S.ctl === "pad" && G.ctl[G.mySide] === "me" && sv === G.mySide) msg = "떨어질 때 라켓으로! 위로 = 상회전 · 아래로 = 하회전 · 옆으로 = 옆 회전 · 살짝 = 무회전";
+    else if (myServe) msg = "내 서브 · 🏓 토스(Space · 화면 톡) → 떨어질 때 " + (S.view === 0 ? "오른쪽(상회전) · 왼쪽(하회전)" : "위로(상회전) · 아래로(하회전)") + " 쓸기";
     else if (G.phase === "toss" && G.ctl[G.mySide] === "me" && sv === G.mySide) msg = "지금 쓸어서 서브! · 휘어 쓸면 옆 회전 · 톡 = 무회전";
     else if (G.phase === "ready" && G.ctl[sv] === "remote") msg = escapeHtml(G.names[sv]) + " 서브를 기다리는 중";
     else if (G.mode === "idle") msg = "☰ 메뉴에서 대전 · 연습을 고르세요";
@@ -2602,8 +2873,12 @@
     gest = { id: e.pointerId, pts: [p], touch: e.pointerType !== "mouse", mode: null, end: 0 };
     if (e.button === 2) gest.mode = "cam";
     if (S.move === "manual" && G.ctl[G.mySide] === "me" && p[0] < W * 0.28 && (G.phase === "rally" || G.phase === "ready")) { gest.mode = "move"; gest.y0 = G.pl[G.mySide].y; }
+    if (gest.mode === null && myServeReady() && padNearServe(p)) { gest.mode = "hold"; gest.y0 = G.pl[G.mySide].y; }
+    if (gest.mode === null && padOn() && (G.phase === "rally" || G.phase === "toss" || G.phase === "ready")) { gest.mode = "pad"; padFromPtr(p, gest.touch, gest.touch); }
   });
   cv.addEventListener("pointermove", function (e) {
+    // 라켓 잡고 치기: 마우스는 누르지 않아도 라켓이 따라감
+    if (e.pointerType === "mouse" && padOn() && (!gest || gest.mode === "pad") && !pinch) { padFromPtr(ptOf(e), false, false); lastInput = performance.now(); }
     if (!ptrs.has(e.pointerId)) return;
     const p = ptOf(e); ptrs.set(e.pointerId, p); lastInput = performance.now();
     if (pinch && ptrs.size >= 2) {
@@ -2614,6 +2889,8 @@
     const prev = gest.pts[gest.pts.length - 1];
     gest.pts.push(p);
     const p0 = gest.pts[0], moved = Math.hypot(p[0] - p0[0], p[1] - p0[1]);
+    if (gest.mode === "pad") { if (gest.touch) padFromPtr(p, true, false); return; }
+    if (gest.mode === "hold") { if (G.phase === "ready") holdMove(gest, p); return; }
     if (gest.mode === "move") {
       const ax = screenAxes(), dxp = p[0] - p0[0], dyp = p[1] - p0[1];
       const right = (dxp * ax.r[0] + dyp * ax.r[1]) / (Math.min(W, H) * 0.5);
@@ -2640,7 +2917,8 @@
     const g = gest; gest = null; g.end = performance.now();
     if (e.type === "pointercancel") return;
     if (g.mode === "cam") { LS.set("tt.cam", CAMV); return; }
-    if (g.mode === "move") return;
+    if (g.mode === "move" || g.mode === "pad") return;
+    if (g.mode === "hold") { if (myServeReady()) holdRelease(g); return; }
     G.preview = null;
     const p0 = g.pts[0], p1 = g.pts[g.pts.length - 1], len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     const tap = len < (g.touch ? 14 : 8);
@@ -2817,7 +3095,7 @@
   });
   // 설정
   function showSettings() {
-    $("setBestOf").value = String(S.bestOf); $("setHand").value = S.hand; $("setMove").value = S.move; $("setTiming").value = String(S.timing);
+    $("setBestOf").value = String(S.bestOf); $("setHand").value = S.hand; $("setMove").value = S.move; $("setCtl").value = S.ctl; $("setTiming").value = String(S.timing);
     $("setRing").checked = !!S.ring; $("setGrip").value = S.grip; $("setRubber").value = S.rubber; $("setTable").value = S.table;
     $("setSound").checked = !!S.sound; $("setVol").value = S.vol; $("setVolV").textContent = S.vol + "%";
     buildPhysRows();
@@ -2836,7 +3114,7 @@
   });
   $("physReset").addEventListener("click", function () { T.setPhys(null); savePhys(); buildPhysRows(); flash("물리 기본값으로 되돌렸어요", "#8fd0ff"); });
   $("setClose").addEventListener("click", function () { $("settings").classList.add("hidden"); });
-  [["setBestOf", "bestOf", true], ["setHand", "hand"], ["setMove", "move"], ["setTiming", "timing", true], ["setGrip", "grip"], ["setRubber", "rubber"], ["setTable", "table"]].forEach(function (d) {
+  [["setBestOf", "bestOf", true], ["setHand", "hand"], ["setMove", "move"], ["setCtl", "ctl"], ["setTiming", "timing", true], ["setGrip", "grip"], ["setRubber", "rubber"], ["setTable", "table"]].forEach(function (d) {
     $(d[0]).addEventListener("change", function () { S[d[1]] = d[2] ? +this.value : this.value; saveS(); updateHUD(); });
   });
   $("setRing").addEventListener("change", function () { S.ring = this.checked; saveS(); });
@@ -3654,8 +3932,10 @@
     else if (!G.paused && !modal) {
       acc += dtR * (G.freeze ? 0 : G.scale);
       let n = 0;
-      while (acc >= T.DT && n < 40) { tick(); acc -= T.DT; n++; }
+      const nT = Math.min(40, Math.floor(acc / T.DT));
+      while (acc >= T.DT && n < 40) { pad.k = nT ? (n + 1) / nT : 1; tick(); acc -= T.DT; n++; }
       if (n >= 40) acc = 0;
+      pad.lx = pad.x; pad.ly = pad.y; pad.k = 1;
       keyMove(dtR);
       updatePlayers(dtR * (G.freeze ? 0.0 : Math.max(G.scale, 0.25)));
       const b = G.ball; if (b && !G.freeze) orient.a += Math.min(Math.hypot(b.wx, b.wy, b.wz), 6 * 2 * Math.PI) * dtR * G.scale;
@@ -3689,7 +3969,7 @@
       if (G.rally && G.ctl[G.rally.server] === "ai") { G.sched = []; at(0.6, function () { aiServe(G.rally.server); }); }
     } else showMenu();
     updateHUD(); onInit();
-    window.__tt = { G: G, S: S, net: net, onSwing: onSwing, serveHit: serveHit, classify: classify, startAI: startAI, startCourse: startCourse, startMachine: startMachine, startServe: startServe, startQuiz: startQuiz, startReceive: startReceive, doToss: doToss, render: render };
+    window.__tt = { G: G, S: S, net: net, onSwing: onSwing, serveHit: serveHit, classify: classify, startAI: startAI, startCourse: startCourse, startMachine: startMachine, startServe: startServe, startQuiz: startQuiz, startReceive: startReceive, doToss: doToss, render: render, pad: pad, padR: padR, padServeBall: padServeBall, proj: function (x, y, z) { return P(x, y, z); } };
     $("bootFail").style.display = "none";
     requestAnimationFrame(frame);
   }
@@ -3699,6 +3979,23 @@
 <!-- 릴리즈 노트 사본: 웹에서는 RELEASE_NOTES.md 를 직접 읽고, 파일로 열어 읽을 수 없을 때만 이 사본을 씀 -->
 <script type="text/plain" id="releaseNotesMd">
 # 릴리즈 노트 — KCO 탁구 게임
+
+## v1.1 · 2026-12-24 · 라켓 잡고 치기
+
+### 🏓 라켓 잡고 치기 (새 기본 조작)
+- 라켓이 손가락(마우스)을 따라다니고 · 공에 닿는 순간 라켓이 움직이던 방향과 빠르기로 칩니다
+- 위로 휘두르면 드라이브 · 빠르게 올려 치면 스매시(높은 공) · 아래로 내리면 푸시 · 커트 · 대고만 있으면 블록 · 옆으로 휘두르면 그쪽으로
+- 라켓 가운데에 맞히면 정타 · 가장자리에 맞으면 빗나감 · 화면 위로 올리면 라켓이 앞으로 나가 짧은 공도 받음
+- 상대 공이 튈 자리에 하얀 고리 표시
+- 실제 같은 서브: 손바닥 위 공을 위로 튕겨 토스(16cm 이상 · 높이 표시) → 떨어질 때 라켓을 휘둘러 치기 (위로 = 상회전 · 아래로 = 하회전 · 옆으로 = 옆 회전 · 살짝 = 무회전)
+- 서브 전 손바닥 공을 좌우로 끌어 서브 자리를 고름 · 올라가는 공은 칠 수 없음(규칙) · 토스 버튼 · Space 도 됨
+- 설정 → 치는 방식에서 예전 '쓸어 치기'로 바꿀 수 있음
+
+### 🎨 탁구대 · 화면
+- 새 기본 탁구대 '실제 경기용': 파란 상판 · 흰 라인 · 25mm 상판 두께 · 테두리 틀 · 접이식 두 판의 철제 다리와 바퀴 · 네트 기둥과 죔쇠 · 바닥 그림자 · 경기장 바닥은 경기용 적갈색
+- 짙은 회색 받침대형 · 예전 색은 설정 → 탁구대 색에서 고를 수 있음
+- 선수 몸은 그리지 않고 라켓만 떠 있음 · 상대 라켓은 빨강으로 잘 보이게
+- 선수 시점 카메라를 조금 더 높여 탁구대를 내려다봄
 
 ## v1.0 · 2026-12-21 · 첫 공개
 

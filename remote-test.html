@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블루투스 리모콘 이벤트 확인 · KCO 탁구</title>
+<style>
+  body{margin:0;font-family:'Malgun Gothic',system-ui,sans-serif;background:#12161c;color:#e8edf2;padding:14px}
+  h1{font-size:18px;margin:0 0 6px}
+  p{margin:4px 0;color:#9aa6b2;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+  .api{background:#1b222c;border-radius:8px;padding:8px 10px;font-size:13px}
+  .ok{color:#7ee08a}.no{color:#ff7a6b}
+  button{font:inherit;padding:10px 14px;border-radius:8px;border:0;background:#2f6fd0;color:#fff;margin:4px 6px 4px 0}
+  #log{background:#0b0f14;border-radius:8px;padding:8px;height:52vh;overflow:auto;font:12px/1.5 Consolas,monospace;white-space:pre-wrap}
+  .last{font-size:22px;font-weight:800;margin:8px 0;color:#ffd84a;min-height:30px}
+</style>
+</head>
+<body>
+<h1>🏓 블루투스 리모콘 이벤트 확인</h1>
+<p>리모콘을 이 기기에 블루투스로 연결한 뒤, 이 화면을 한 번 누르고(소리 · 미디어 키 받기 시작) 리모콘 버튼을 하나씩 눌러 보세요.</p>
+<p>아래 기록에 나오는 버튼은 탁구 게임에서 받을 수 있습니다. 아무것도 안 나오면 브라우저가 받지 못하는 버튼입니다 (예: 휴대폰 음량 키는 보통 시스템이 가져감).</p>
+<div class="grid" id="apis"></div>
+<button id="start">▶ 미디어 키 받기 시작</button><button id="clear">기록 지우기</button><button id="bt">Web Bluetooth 기기 찾기</button>
+<div class="last" id="last"></div>
+<div id="log"></div>
+<audio id="au" loop></audio>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id), log = $("log");
+  function add(kind, text) {
+    const t = new Date().toTimeString().slice(0, 8);
+    log.textContent = t + "  [" + kind + "] " + text + "\n" + log.textContent;
+    $("last").textContent = kind + " · " + text;
+  }
+  // 브라우저가 지원하는 기능
+  const apis = [
+    ["키보드 이벤트", true, "리모콘 대부분 (방향키 · Enter · 페이지 넘김 · Space)"],
+    ["게임패드 API", "getGamepads" in navigator, "블루투스 게임패드"],
+    ["미디어 세션", "mediaSession" in navigator, "재생 · 일시정지 · 다음 · 이전 버튼"],
+    ["Web Bluetooth", "bluetooth" in navigator, "직접 연결하는 BLE 기기 (iPhone 없음)"],
+    ["WebHID", "hid" in navigator, "PC 크롬 · 엣지만"],
+  ];
+  $("apis").innerHTML = apis.map((a) => '<div class="api"><b class="' + (a[1] ? "ok" : "no") + '">' + (a[1] ? "✔ " : "✘ ") + a[0] + "</b><br>" + a[2] + "</div>").join("");
+  add("기기", navigator.userAgent);
+  // 1) 키보드 (블루투스 리모콘 · 셀카 리모콘 · 프레젠터는 대부분 키보드로 보임)
+  ["keydown", "keyup"].forEach((ty) => document.addEventListener(ty, (e) => {
+    add(ty, 'key="' + e.key + '" code="' + e.code + '" keyCode=' + e.keyCode + (e.repeat ? " (반복)" : ""));
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "PageUp", "PageDown"].includes(e.key)) e.preventDefault();
+  }, true));
+  // 2) 마우스 · 터치처럼 들어오는 리모콘 (일부 셀카 리모콘)
+  ["pointerdown", "wheel", "contextmenu"].forEach((ty) => document.addEventListener(ty, (e) => {
+    if (e.target.tagName === "BUTTON") return;
+    add(ty, (e.pointerType || "") + " x=" + Math.round(e.clientX || 0) + " y=" + Math.round(e.clientY || 0) + (e.deltaY ? " deltaY=" + e.deltaY : ""));
+  }, true));
+  // 3) 미디어 키 (재생 · 일시정지 · 다음 · 이전 · 음량은 대개 안 옴): 소리가 재생 중이어야 받음 → 무음 소리를 계속 재생
+  function silentWav() {
+    const sr = 8000, n = sr, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    s(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); s(8, "WAVE"); s(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  $("start").onclick = function () {
+    const au = $("au"); au.src = silentWav(); au.volume = 0.01;
+    au.play().then(() => add("미디어", "무음 재생 시작 · 이제 리모콘의 재생/다음/이전 버튼을 눌러 보세요")).catch((e) => add("미디어", "재생 실패 " + e.message));
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "KCO 탁구 리모콘 확인" });
+      ["play", "pause", "stop", "nexttrack", "previoustrack", "seekforward", "seekbackward"].forEach((a) => {
+        try { navigator.mediaSession.setActionHandler(a, () => { add("미디어 세션", a); if (a === "pause") au.play(); }); } catch (e) {}
+      });
+    }
+    au.onpause = () => add("audio", "일시정지됨 (리모콘 재생/일시정지 버튼일 수 있음)");
+    au.onplay = () => add("audio", "재생됨");
+  };
+  // 4) 게임패드
+  window.addEventListener("gamepadconnected", (e) => add("게임패드", "연결: " + e.gamepad.id + " (버튼 " + e.gamepad.buttons.length + "개)"));
+  window.addEventListener("gamepaddisconnected", (e) => add("게임패드", "끊김: " + e.gamepad.id));
+  const prev = {};
+  (function poll() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const g of pads) {
+      if (!g) continue;
+      const st = prev[g.index] || (prev[g.index] = { b: [], a: [] });
+      g.buttons.forEach((b, i) => { if (b.pressed !== !!st.b[i]) { st.b[i] = b.pressed; add("게임패드", "버튼 " + i + (b.pressed ? " 누름" : " 뗌")); } });
+      g.axes.forEach((x, i) => { const q = Math.round(x * 2) / 2; if (q !== st.a[i]) { st.a[i] = q; if (Math.abs(q) > 0) add("게임패드", "축 " + i + " = " + q); } });
+    }
+    requestAnimationFrame(poll);
+  })();
+  // 5) Web Bluetooth (리모콘을 직접 연결 · HID 리모콘은 보안상 대부분 막힘)
+  $("bt").onclick = async function () {
+    if (!navigator.bluetooth) { add("Web Bluetooth", "이 브라우저는 지원하지 않음"); return; }
+    try {
+      const d = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+      add("Web Bluetooth", "고른 기기: " + (d.name || "(이름 없음)") + " · 연결 시도");
+      const s = await d.gatt.connect();
+      const svcs = await s.getPrimaryServices();
+      add("Web Bluetooth", "서비스 " + svcs.length + "개: " + svcs.map((x) => x.uuid.slice(4, 8)).join(", "));
+    } catch (e) { add("Web Bluetooth", "실패: " + e.message); }
+  };
+  $("clear").onclick = () => { log.textContent = ""; $("last").textContent = ""; };
+  window.addEventListener("blur", () => add("창", "포커스 잃음 (리모콘 키가 다른 앱으로 갔을 수 있음)"));
+})();
+</script>
+</body>
+</html>
