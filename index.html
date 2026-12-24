@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  KCO 탁구 게임 v1.1 · 실제 규격 탁구 연습 · 대전
+  KCO 탁구 게임 v1.2 · 실제 규격 탁구 연습 · 대전
   Copyright (c) 2026 KCO <kihochoi.business@gmail.com>. All rights reserved.
 
   본 소스 코드와 게임 기능(공 비행 · 회전 · 바운드 물리, 스와이프 타구 조작, 타구 자동 구분,
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>KCO 탁구 게임 v1.1</title>
+<title>KCO 탁구 게임 v1.2</title>
 <style>
   :root{
     --bg:#12161c;--panel:#1b2129;--line:#2c3642;--txt:#e8edf3;--muted:#8b98a8;--accent:#4cc38a;
@@ -345,7 +345,7 @@
 <div id="app">
   <div class="header"><div class="appbar">
     <div class="titlerow">
-      <h1 class="apptitle"><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn" title="릴리즈 노트 보기">v1.1</small></h1>
+      <h1 class="apptitle"><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn" title="릴리즈 노트 보기">v1.2</small></h1>
       <button id="tbToggle" class="tbtoggle" title="버튼 줄 접기 (H)">▲ 버튼 접기</button>
     </div>
     <div class="toolbar">
@@ -449,7 +449,7 @@
       <a href="/#settings/profile" id="kcoSet">⚙️ 설정</a>
       <button id="kcoLogout">로그아웃</button>
     </div>
-    <h2><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn2">v1.1 · 릴리즈 노트</small></h2>
+    <h2><span>KCO</span> 탁구 게임 <small class="ver link" id="verBtn2">v1.2 · 릴리즈 노트</small></h2>
     <div class="mtabs" id="mtabs">
       <button data-mt="play" class="on">🏓 대전</button>
       <button data-mt="practice">🎯 연습</button>
@@ -503,7 +503,7 @@
       <button id="setBtn2" class="ghostbtn">⚙ 설정</button>
       <button id="menuClose" class="ghostbtn">닫기</button>
     </div>
-    <div class="copyright">KCO 탁구 게임 v1.1 · © 2026 KCO · All rights reserved · <a href="mailto:kihochoi.business@gmail.com">✉️ 문의</a></div>
+    <div class="copyright">KCO 탁구 게임 v1.2 · © 2026 KCO · All rights reserved · <a href="mailto:kihochoi.business@gmail.com">✉️ 문의</a></div>
   </div>
 </div>
 
@@ -4180,6 +4180,22 @@
 </script>
 <script type="text/plain" id="releaseNotesMd">
 # 릴리즈 노트 — KCO 탁구 게임
+
+## v1.2 · 2026-12-24 · 그립 · 포핸드 · 백핸드
+
+### 🏓 라켓 그립 · 포핸드 · 백핸드
+- 라켓 그립을 펜홀더 · 쉐이크 중에서 고름: 작은 메뉴 줄의 그립 버튼 · K 키 · 설정 화면
+- 포핸드 · 백핸드로 치기: 왼쪽 아래 포 · 백 버튼 · B 키로 바꾸기
+- 몸 반대쪽 공을 맞지 않는 면으로 치면 공이 약하게 나감 · 타구 정보 앞에 '포핸드 / 백핸드' 표시
+- 쉐이크 백핸드 면은 검정 러버로 그림
+
+### 🐢 공 빠르기
+- 랠리 공과 볼 머신 공을 동호인 랠리에 맞게 느리게 함 (처음보다 약 30~40% 느림 · 스매시 · 푸시 · 볼 머신 포함)
+- 공이 느려져도 하회전 공을 블록으로 대면 네트에 걸리도록 회전 반발을 맞춤
+
+### 🎥 시점
+- 두 손가락으로 확대 · 축소하고, 끌어서 시점을 돌리거나 기울임 (경기 중에도 · 처음 한 번 사용법 안내)
+- 선수 시점 카메라가 선수를 따라 움직이면서 탁구대 가운데를 계속 바라봄
 
 ## v1.1 · 2026-12-24 · 라켓 잡고 치기
 
