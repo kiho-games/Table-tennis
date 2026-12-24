@@ -391,6 +391,7 @@
       <button id="miniSpin" class="tbtoggle" title="회전 보기 (G)">📘</button>
       <button id="miniTraj" class="tbtoggle" title="궤적 보기 (M)">👀</button>
       <button id="miniGrip" class="tbtoggle" title="라켓 그립: 쉐이크핸드 · 펜홀더 (K)">쉐</button>
+      <button id="miniHand" class="tbtoggle" title="오른손잡이 · 왼손잡이 (H)">오</button>
       <button id="miniFs" class="tbtoggle" title="전체 화면 (F)">⛶</button>
     </div>
     <div id="fbBtn" class="fbbtn hidden"><button id="fbF" class="fh" title="포핸드로 치기 (다시 누르면 자동)">포핸드<small></small></button><button id="fbB" class="bh" title="백핸드로 치기 (다시 누르면 자동) · B 키">백핸드<small></small></button></div>
@@ -1438,7 +1439,7 @@
     if (S.view === 0) { cam = null; return; }
     const py = G.camY;
     let eye, tgt, fov, hmin;
-    if (S.view === 1) { eye = [-HL - 1.15, py * 0.85, 0.98]; tgt = [0.5, 0, -0.25]; fov = 56; hmin = 74; }   // 선수 눈 위치: 좌우로 움직이면 같이 · 탁구대 가운데를 계속 바라봄 (탁구대가 화면 밖으로 밀려나지 않게)
+    if (S.view === 1) { eye = [-HL - 1.15, py * 0.85, 0.98]; tgt = [0.5, py * 0.85, -0.25]; fov = 56; hmin = 74; }   // 선수 눈 위치: 좌우로 움직이면 눈과 보는 곳이 같이 옆으로 (화면이 돌지 않음)
     else if (H > W * 1.1) { eye = [-HL - 1.5, -1.1, 2.1]; tgt = [0.35, 0, -0.3]; fov = 54; hmin = 50; }   // 세로 화면 중계: 내 쪽 뒤 위에서 탁구대를 길게 봄
     else { eye = [-1.9, -3.3, 2.0]; tgt = [0.1, 0, -0.2]; fov = 40; hmin = 60; }
     const o = camOf(S.view);
@@ -2633,6 +2634,15 @@
     dirty = true;
   }
   function gripRender() { const b = $("miniGrip"); if (b) b.textContent = S.grip === "pen" ? "펜" : "쉐"; }
+  // 오른손잡이 · 왼손잡이 (포핸드 쪽 · 라켓 그림 · 서브 자리가 모두 바뀜)
+  function toggleHand() {
+    S.hand = S.hand === "L" ? "R" : "L"; saveS(); handRender();
+    if ($("setHand")) $("setHand").value = S.hand;
+    pad.th = null; padSideUpdate();
+    flash(S.hand === "L" ? "왼손잡이 · 포핸드는 왼쪽" : "오른손잡이 · 포핸드는 오른쪽", "#8fd0ff", 1.4);
+    dirty = true;
+  }
+  function handRender() { const b = $("miniHand"); if (b) b.textContent = S.hand === "L" ? "왼" : "오"; }
   // 포 · 백 · 그립에 따른 세기 보정
   function fbPower(kind, bh) {
     const pen = S.grip === "pen", atk = kind === "drive" || kind === "smash";
@@ -2787,13 +2797,13 @@
     const x = pad.x, y = pad.y, r = padR(y, x), hand = HAND();
     padSideUpdate();
     // 손이 있는 쪽으로 손잡이: 포핸드 = 아래 조금 바깥 · 백핸드 = 몸 쪽으로 눕힘 (바뀔 때 부드럽게 돌아감)
-    const hx = pad.bh ? hand * r * 2.6 : hand * r * 0.7, hy = pad.bh ? r * 1.3 : r * 3;
+    const hx = pad.bh ? hand * r * 2.6 : hand * r * 2.0, hy = pad.bh ? r * 1.3 : r * 2.4;
     const tth = Math.atan2(-hx, hy);
     if (pad.th === null) pad.th = tth;
     pad.th += (tth - pad.th) * 0.35;
     const fl = clamp(1 - (performance.now() - pad.hitT) / 180, 0, 1);
     // 라켓 그림은 작게(0.55배) · 맞는 자리 바로 아래에 (러버 윗부분이 맞는 자리에 걸침)
-    const PS = 0.55, ox = -Math.sin(pad.th) * r * 0.95, oy = Math.cos(pad.th) * r * 0.95;
+    const PS = 0.55, ox = (pad.bh ? -1 : 1) * hand * r * 0.85, oy = r * 0.8;   // 포핸드는 손 쪽 · 백핸드는 몸 반대쪽
     ctx.save(); ctx.translate(x + ox, y + oy); ctx.rotate(pad.th);
     drawBladeArt(r * PS, fl, S.grip === "pen", S.rubber === "pips", pad.bh && S.grip !== "pen");
     ctx.restore();
@@ -3175,6 +3185,7 @@
     else if (k === "m") toggleTraj();
     else if (k === "b") cycleFB();
     else if (k === "k") toggleGrip();
+    else if (k === "h") toggleHand();
     else if (k === "h") toggleBar();
     else if (k === "p") setPaused(!G.paused);
     else if (k === " ") { e.preventDefault(); if (G.phase === "ready" && serverSide() === G.mySide && G.ctl[G.mySide] === "me") doToss(G.mySide, 0.45); else if (G.phase === "toss") serveHit(G.mySide, { kind: "serveNone", power: 0.2, aim: 0, curve: 0 }); }
@@ -3223,6 +3234,7 @@
   $("tbSpin").addEventListener("click", toggleSpin); $("miniSpin").addEventListener("click", toggleSpin);
   $("tbTraj").addEventListener("click", toggleTraj); $("miniTraj").addEventListener("click", toggleTraj);
   $("miniGrip").addEventListener("click", toggleGrip); gripRender();
+  $("miniHand").addEventListener("click", toggleHand); handRender();
   // 포 · 백 버튼: 캔버스 조작(라켓)과 섞이지 않게 눌림을 여기서 끝냄
   $("fbBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
   $("fbF").addEventListener("click", function (e) { e.stopPropagation(); pickFB("fh"); });
@@ -3342,7 +3354,7 @@
   $("physReset").addEventListener("click", function () { T.setPhys(null); savePhys(); buildPhysRows(); flash("물리 기본값으로 되돌렸어요", "#8fd0ff"); });
   $("setClose").addEventListener("click", function () { $("settings").classList.add("hidden"); });
   [["setBestOf", "bestOf", true], ["setHand", "hand"], ["setMove", "move"], ["setCtl", "ctl"], ["setTiming", "timing", true], ["setGrip", "grip"], ["setFB", "fb"], ["setRubber", "rubber"], ["setTable", "table"]].forEach(function (d) {
-    $(d[0]).addEventListener("change", function () { S[d[1]] = d[2] ? +this.value : this.value; saveS(); updateHUD(); });
+    $(d[0]).addEventListener("change", function () { S[d[1]] = d[2] ? +this.value : this.value; saveS(); updateHUD(); handRender(); gripRender(); pad.th = null; });
   });
   $("setRing").addEventListener("change", function () { S.ring = this.checked; saveS(); });
   $("setSound").addEventListener("change", function () { S.sound = this.checked; saveS(); if (S.sound) audio(); updateHUD(); });
